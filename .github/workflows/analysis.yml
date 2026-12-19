@@ -1,0 +1,38 @@
+name: Execute analysis notebook
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Execute notebook
+        run: |
+          python -m jupyter nbconvert \
+            --to notebook \
+            --execute analysis_notebook.ipynb \
+            --inplace \
+            --ExecutePreprocessor.timeout=120
+
+      - name: Check generated chart files
+        run: |
+          test -s figure_1_two_labour_market_measures.png
+          test -s figure_2_earnings_by_education.png
